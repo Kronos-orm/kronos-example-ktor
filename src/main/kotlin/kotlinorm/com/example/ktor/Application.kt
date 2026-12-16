@@ -1,7 +1,7 @@
 package kotlinorm.com.example.ktor
 
 import com.kotlinorm.Kronos
-import com.kotlinorm.orm.ddl.table
+import com.kotlinorm.orm.ddl.schema
 import com.kotlinorm.wrappers.KronosJdbcWrapper
 import io.ktor.server.application.*
 import kotlinorm.com.example.ktor.plugins.configureRouting
@@ -28,6 +28,6 @@ fun Application.module() {
         fieldNamingStrategy = lineHumpNamingStrategy
         tableNamingStrategy = lineHumpNamingStrategy
     }
-    pool.table.syncTable<User>()
+    pool.schema.syncTable<User>()
     configureRouting()
 }

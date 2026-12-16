@@ -24,8 +24,8 @@ repositories {
 }
 
 dependencies {
-    implementation("com.kotlinorm:kronos-core:0.4.0")
-    implementation("com.kotlinorm:kronos-jdbc-wrapper:0.4.0")
+    implementation("com.kotlinorm:kronos-core:0.4.1-SNAPSHOT")
+    implementation("com.kotlinorm:kronos-jdbc-wrapper:0.4.1-SNAPSHOT")
 }
 ```
 
@@ -43,7 +43,7 @@ pluginManagement {
 
 // build.gradle.kts
 plugins {
-    id("com.kotlinorm.kronos-gradle-plugin") version "0.4.0"
+    id("com.kotlinorm.kronos-gradle-plugin") version "0.4.1-SNAPSHOT"
 }
 ```
 
@@ -76,7 +76,7 @@ fun Application.module() {
         tableNamingStrategy = lineHumpNamingStrategy
     }
     // Auto synchronize the table structure from the entity class when the application starts
-    pool.table.syncTable<User>()
+    pool.schema.syncTable<User>()
     configureRouting()
 }
 ```

@@ -2,7 +2,7 @@ package kotlinorm.com.example.ktor.plugins
 
 import com.kotlinorm.orm.delete.delete
 import com.kotlinorm.orm.insert.insert
-import com.kotlinorm.orm.select.select
+import com.kotlinorm.orm.select.map
 import com.kotlinorm.orm.update.update
 import io.ktor.http.*
 import io.ktor.server.application.*
@@ -50,7 +50,7 @@ fun Application.configureRouting() {
                     }
                     val pageIndex = call.parameters["pageIndex"]?.toIntOrNull() ?: 1
                     val pageSize = 10
-                    val (_, users, pageCount) = User().select().orderBy { it.id }
+                    val (_, users, pageCount) = User().map().orderBy { it.id }
                         .page(pageIndex, pageSize).withTotal().toList<User>()
                     body {
                         h1 { +"User List" }
@@ -98,7 +98,7 @@ fun Application.configureRouting() {
             }
             get("/edit/{id}") {
                 val id = call.parameters["id"]?.toIntOrNull() ?: return@get
-                val user = User(id = id).select().where().first()
+                val user = User(id = id).map().where().first()
                 call.respondHtml {
                     head {
                         link(rel = "stylesheet", href = "/static/styles.css")
