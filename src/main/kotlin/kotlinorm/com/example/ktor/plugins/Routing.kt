@@ -1,9 +1,8 @@
 package kotlinorm.com.example.ktor.plugins
 
-import com.kotlinorm.orm.delete.delete
 import com.kotlinorm.orm.insert.insert
-import com.kotlinorm.orm.select.map
-import com.kotlinorm.orm.update.update
+import com.kotlinorm.orm.select.where
+import com.kotlinorm.orm.select.select
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.html.*
@@ -50,7 +49,7 @@ fun Application.configureRouting() {
                     }
                     val pageIndex = call.parameters["pageIndex"]?.toIntOrNull() ?: 1
                     val pageSize = 10
-                    val (_, users, pageCount) = User().map().orderBy { it.id }
+                    val (_, users, pageCount) = User().select().orderBy { it.id }
                         .page(pageIndex, pageSize).withTotal().toList<User>()
                     body {
                         h1 { +"User List" }
@@ -98,7 +97,7 @@ fun Application.configureRouting() {
             }
             get("/edit/{id}") {
                 val id = call.parameters["id"]?.toIntOrNull() ?: return@get
-                val user = User(id = id).map().where().first()
+                val user = User(id = id).select().where().first()
                 call.respondHtml {
                     head {
                         link(rel = "stylesheet", href = "/static/styles.css")
@@ -126,9 +125,10 @@ fun Application.configureRouting() {
                 val name = body["name"]
                 val age = body["age"]?.toIntOrNull()
                 if (id != null && name != null && age != null) {
-                    User(id = id, name = name, age = age).update {
-                        it.name + it.age
-                    }.by { it.id }.execute()
+                    User().where { it.id == id }.update {
+                        it.name = name
+                        it.age = age
+                    }.execute()
                     call.respondRedirect("/users")
                 } else {
                     call.respondText("Invalid input", status = HttpStatusCode.BadRequest)
@@ -136,7 +136,7 @@ fun Application.configureRouting() {
             }
             get("/delete/{id}") {
                 val id = call.parameters["id"]?.toIntOrNull() ?: return@get
-                User(id = id).delete().execute()
+                User().where { it.id == id }.delete().execute()
                 call.respondRedirect("/users")
             }
         }

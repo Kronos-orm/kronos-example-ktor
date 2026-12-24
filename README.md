@@ -4,7 +4,7 @@
 
 English | [简体中文](https://github.com/Kronos-orm/kronos-example-ktor/blob/main/README-zh_CN.md)
 
-This is a simple user management system based on `Ktor` + `Kronos ORM` + `JDK 17` + `Gradle` + `Kotlin 2.4.21`.
+This is a simple user management system based on `Ktor` + `Kronos ORM` + `JDK 17` + `Gradle` + `Kotlin 2.5.0`.
 
 The website uses the Mysql database to store user information and provides functions such as adding, deleting, modifying, and querying users, as well as pagination queries.
 
@@ -24,8 +24,8 @@ repositories {
 }
 
 dependencies {
-    implementation("com.kotlinorm:kronos-core:0.4.1-SNAPSHOT")
-    implementation("com.kotlinorm:kronos-jdbc-wrapper:0.4.1-SNAPSHOT")
+    implementation("com.kotlinorm:kronos-core:0.5.0")
+    implementation("com.kotlinorm:kronos-jdbc-wrapper:0.5.0")
 }
 ```
 
@@ -43,7 +43,7 @@ pluginManagement {
 
 // build.gradle.kts
 plugins {
-    id("com.kotlinorm.kronos-gradle-plugin") version "0.4.1-SNAPSHOT"
+    id("com.kotlinorm.kronos-gradle-plugin") version "0.5.0"
 }
 ```
 
@@ -54,6 +54,7 @@ You can also replace it with another wrapper or customize the wrapper.
 
 ```kotlin
 import com.kotlinorm.Kronos
+import com.kotlinorm.beans.config.Naming
 import com.kotlinorm.wrappers.KronosJdbcWrapper
 
 val pool by lazy {
@@ -72,8 +73,8 @@ fun main(args: Array<String>) {
 fun Application.module() {
     with(Kronos) {
         dataSource = { pool }
-        fieldNamingStrategy = lineHumpNamingStrategy
-        tableNamingStrategy = lineHumpNamingStrategy
+        naming.column = Naming.LINE_HUMP
+        naming.table = Naming.LINE_HUMP
     }
     // Auto synchronize the table structure from the entity class when the application starts
     pool.schema.syncTable<User>()

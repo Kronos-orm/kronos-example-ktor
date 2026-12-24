@@ -1,6 +1,7 @@
 package kotlinorm.com.example.ktor
 
 import com.kotlinorm.Kronos
+import com.kotlinorm.beans.config.Naming
 import com.kotlinorm.orm.ddl.schema
 import com.kotlinorm.wrappers.KronosJdbcWrapper
 import io.ktor.server.application.*
@@ -25,8 +26,8 @@ fun main(args: Array<String>) {
 fun Application.module() {
     with(Kronos) {
         dataSource = { pool }
-        fieldNamingStrategy = lineHumpNamingStrategy
-        tableNamingStrategy = lineHumpNamingStrategy
+        naming.column = Naming.LINE_HUMP
+        naming.table = Naming.LINE_HUMP
     }
     pool.schema.syncTable<User>()
     configureRouting()
