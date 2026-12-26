@@ -1,9 +1,8 @@
 package kotlinorm.com.example.ktor.plugins
 
-import com.kotlinorm.orm.delete.delete
 import com.kotlinorm.orm.insert.insert
+import com.kotlinorm.orm.select.where
 import com.kotlinorm.orm.select.select
-import com.kotlinorm.orm.update.update
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.html.*
@@ -90,15 +89,19 @@ fun Application.configureRouting() {
                 }
             }
             post("/create") {
-                // 处理用户创建的逻辑
-                val name = call.parameters["name"] ?: return@post
-                val age = call.parameters["age"]?.toIntOrNull() ?: return@post
+                val body = call.receiveParameters()
+                val name = body["name"]
+                val age = body["age"]?.toIntOrNull()
+                if (name == null || age == null) {
+                    return@post call.respondText("Invalid input", status = HttpStatusCode.BadRequest)
+                }
                 User(name = name, age = age).insert().execute()
                 call.respondRedirect("/users")
             }
             get("/edit/{id}") {
                 val id = call.parameters["id"]?.toIntOrNull() ?: return@get
-                val user = User(id = id).select().where().first()
+                val user = User().where { it.id == id }.firstOrNull()
+                    ?: return@get call.respond(HttpStatusCode.NotFound)
                 call.respondHtml {
                     head {
                         link(rel = "stylesheet", href = "/static/styles.css")
@@ -126,9 +129,10 @@ fun Application.configureRouting() {
                 val name = body["name"]
                 val age = body["age"]?.toIntOrNull()
                 if (id != null && name != null && age != null) {
-                    User(id = id, name = name, age = age).update {
-                        it.name + it.age
-                    }.by { it.id }.execute()
+                    User().where { it.id == id }.update {
+                        it.name = name
+                        it.age = age
+                    }.execute()
                     call.respondRedirect("/users")
                 } else {
                     call.respondText("Invalid input", status = HttpStatusCode.BadRequest)
@@ -136,7 +140,7 @@ fun Application.configureRouting() {
             }
             get("/delete/{id}") {
                 val id = call.parameters["id"]?.toIntOrNull() ?: return@get
-                User(id = id).delete().execute()
+                User().where { it.id == id }.delete().execute()
                 call.respondRedirect("/users")
             }
         }

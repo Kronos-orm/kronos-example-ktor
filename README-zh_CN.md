@@ -4,7 +4,7 @@
 
 [English](https://github.com/Kronos-orm/kronos-example-ktor/blob/main/README.md) | 简体中文
 
-这是一个基于`Ktor` + `Kronos ORM` + `JDK 17` + `Gradle` + `Kotlin 2.4.21`的简单用户管理系统。
+这是一个基于`Ktor` + `Kronos ORM` + `JDK 17` + `Gradle` + `Kotlin 2.5.0`的简单用户管理系统。
 
 该网站使用MySQL数据库存储用户信息，并提供添加、删除、修改和查询用户等功能，以及分页查询。
 
@@ -24,8 +24,8 @@ repositories {
 }
 
 dependencies {
-    implementation("com.kotlinorm:kronos-core:0.4.0")
-    implementation("com.kotlinorm:kronos-jdbc-wrapper:0.4.0")
+    implementation("com.kotlinorm:kronos-core:0.5.0")
+    implementation("com.kotlinorm:kronos-jdbc-wrapper:0.5.0")
 }
 ```
 
@@ -43,7 +43,13 @@ pluginManagement {
 
 // build.gradle.kts
 plugins {
-    id("com.kotlinorm.kronos-gradle-plugin") version "0.4.0"
+    id("com.kotlinorm.kronos-gradle-plugin") version "0.5.0"
+}
+
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.addAll("-Xcollection-literals", "-Xcontext-sensitive-resolution")
+    }
 }
 ```
 
@@ -53,7 +59,10 @@ plugins {
 
 ```kotlin
 import com.kotlinorm.Kronos
+import com.kotlinorm.beans.config.Naming
+import com.kotlinorm.orm.ddl.schema
 import com.kotlinorm.wrappers.KronosJdbcWrapper
+import org.apache.commons.dbcp2.BasicDataSource
 
 val pool by lazy {
     KronosJdbcWrapper(BasicDataSource().apply {
@@ -70,12 +79,12 @@ fun main(args: Array<String>) {
 
 fun Application.module() {
     with(Kronos) {
-        dataSource = { pool }
-        fieldNamingStrategy = lineHumpNamingStrategy
-        tableNamingStrategy = lineHumpNamingStrategy
+        dataSource = pool
+        naming.column = Naming.LINE_HUMP
+        naming.table = Naming.LINE_HUMP
     }
     // 应用启动时，从实体类自动同步表结构
-    pool.table.syncTable<User>()
+    pool.schema.syncTable<User>()
     configureRouting()
 }
 ```
